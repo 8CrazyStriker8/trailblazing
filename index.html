@@ -698,6 +698,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .verdict { font-weight:600; }
   #help { top:70px; left:54px; right:58px; max-width:520px; padding:12px 14px; display:none; max-height:70%; overflow:auto; }
   #help p { margin:6px 0; }
+  #guide { top:70px; left:54px; right:58px; max-width:560px; padding:12px 14px; display:none; max-height:75%; overflow:auto; z-index:1200; }
+  #guide li { margin:6px 0; } #guide ol { padding-left:20px; margin:6px 0; }
   #rbPanel { top:70px; right:10px; bottom:24px; width:340px; padding:10px 12px; display:none; flex-direction:column; }
   #rsPanel { top:70px; right:10px; bottom:24px; width:360px; padding:10px 12px; display:none; flex-direction:column; z-index:1002; }
   .rsItem { padding:6px 4px; border-bottom:1px solid #f0f0f0; font-size:13px; cursor:pointer; }
@@ -746,6 +748,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 </div>
 
 <div id="help" class="panel">
+  <p><a href="#guide" class="guideLink">📖 Guide: turn a GPX into a roadbook (PDF / OpenRally)</a></p>
   <h3>How TrailBlazing reads IGN data</h3>
   <p>Paths come live from IGN's <b>BD TOPO</b> (road section layer, <i>troncon_de_route</i>) through the Géoplateforme. Zoom in to level 14 or more to load them.</p>
   <p><b style="color:var(--path)">Green</b>: section whose IGN nature is <i>Chemin</i>, <i>Sentier</i>, <i>Route empierrée</i> or <i>Escalier</i>, with no "private" flag and no "reserved to authorised users" access. These are the best candidates for <i>chemins ruraux</i> (old <i>chemins vicinaux</i>), which are open to public use (Code rural, art. L161-1 and following).</p>
@@ -756,6 +759,22 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <p id="srcStatus" class="muted"></p>
   <p>Click any line to see its full IGN attributes.</p>
   <button id="helpClose">Close</button>
+</div>
+
+<div id="guide" class="panel">
+  <h3>Guide: turn a GPX into a roadbook</h3>
+  <p class="muted">Works with any GPX that has a track (a recorded ride, a route from another app, a rebuilt rally stage). Needs internet: the app loads the roads along the track.</p>
+  <ol>
+    <li><b>Open the Roadbook panel.</b> Tap the 📒 button at the top.</li>
+    <li><b>Choose how many boxes you want.</b> Tick <b>Fewer boxes on roads</b> for a lighter roadbook on road sections: no box for straight on past side roads, villages only where you enter them, one fuel box every 10 km, no speed bumps or cameras. Pistes and off-piste stay the same. Leave it unticked for every junction.</li>
+    <li><b>Open your GPX.</b> Tap <b>Open file…</b> and pick the file. If it has only a track, the app asks whether to build the roadbook now: tap <b>OK</b>. If a track is already loaded, tap <b>From track</b> instead.</li>
+    <li><b>Wait for the boxes.</b> The top of the panel shows progress while the roads and landmarks along the track load (IGN in France, OpenStreetMap elsewhere). A whole rally stage takes from a few seconds to about a minute.</li>
+    <li><b>Check the result.</b> Each card shows the total and partial km, the tulip and the instructions. You get a box at every junction where you turn or a comparable way branches off, one per roundabout with its exit number, off-piste boxes with the CAP, and info boxes for fuel, tolls, police, villages, oueds and winding roads. Numbered pins on the map show where each box is. If the app says some roads could not be loaded, try again later: those boxes come from the shape of the track only.</li>
+    <li><b>Fix what you want.</b> Tap a card (or its pin) to edit the notes, the arrow, the danger level or the CAP, or to delete the box.</li>
+    <li><b>Export.</b> Tap <b>⬇ PDF</b> for a printable roadbook, <b>⬇ OpenRally</b> for rally apps and roadbook readers, or <b>⬇ GPX</b> for a plain track with one waypoint per box.</li>
+  </ol>
+  <p class="muted">Tip: the roadbook is kept in this browser, so you can close the app and come back to it. <b>New</b> clears it.</p>
+  <button id="guideClose">Close</button>
 </div>
 
 <div id="legend" class="panel">
@@ -827,7 +846,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <div id="rbOdo" class="muted" style="cursor:pointer"></div>
   <div id="rbList"></div>
   <div class="row"><button id="rbFromRoute">From route</button><button id="rbFromTrack" title="Build roadbook boxes (junctions, roundabouts, off-piste, tulips) from the track of the GPX you opened">From track</button><label class="filebtn"><span>Open file…</span><input type="file" id="rbOpenFile" accept=".gpx,.xml,application/gpx+xml,application/xml,text/xml" hidden></label><button id="rbNew">New</button></div>
-  <label class="muted" title="From track: on roads, no box for straight on past side roads, villages only where you enter them (one every 5 km at most), one fuel box every 10 km, no speed bumps or cameras. Pistes and off-piste are not changed." style="padding:2px 4px"><input type="checkbox" id="rbFewer"> Fewer boxes on roads (From track)</label>
+  <a href="#guide" class="guideLink" style="padding:2px 4px;display:block">📖 Guide: GPX → roadbook, step by step</a><label class="muted" title="From track: on roads, no box for straight on past side roads, villages only where you enter them (one every 5 km at most), one fuel box every 10 km, no speed bumps or cameras. Pistes and off-piste are not changed." style="padding:2px 4px"><input type="checkbox" id="rbFewer"> Fewer boxes on roads (From track)</label>
   <div class="row"><button id="rbPdf">⬇ PDF</button><button id="rbOr">⬇ OpenRally</button><button id="rbGpx" title="Save the roadbook's track and boxes as a plain GPX">⬇ GPX</button></div>
 </div>
 <div id="rbEdit" class="panel"></div>
@@ -2454,6 +2473,12 @@ function pick(f) {
 document.addEventListener('click', e => { if (!document.getElementById('top').contains(e.target)) results.style.display = 'none'; });
 
 // ---------- Panels ----------
+// GPX -> roadbook guide: from the ? help, the Roadbook panel, or a link to …/#guide
+function guideOpen(on) { const g = document.getElementById('guide'); g.style.display = on ? 'block' : 'none'; g.scrollTop = 0; if (on) document.getElementById('help').style.display = 'none'; }
+document.querySelectorAll('.guideLink').forEach(a => { a.onclick = e => { e.preventDefault(); guideOpen(true); }; });
+document.getElementById('guideClose').onclick = () => { guideOpen(false); if (location.hash === '#guide') history.replaceState(null, '', location.pathname + location.search); };
+if (location.hash === '#guide') guideOpen(true);
+window.addEventListener('hashchange', () => { if (location.hash === '#guide') guideOpen(true); });
 document.getElementById('helpBtn').onclick = () => { const h = document.getElementById('help'); h.style.display = h.style.display === 'block' ? 'none' : 'block'; };
 document.getElementById('helpClose').onclick = () => { document.getElementById('help').style.display = 'none'; };
 document.getElementById('legendBtn').onclick = () => document.getElementById('legend').classList.toggle('open');
